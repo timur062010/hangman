@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}My Games - Hangman{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <a href="{% url 'game_list' %}" class="navbar-brand">🎮 Hangman</a>
+    <div class="navbar-links">
+        <a href="{% url 'leaderboard' %}" class="link">🏆 Leaderboard</a>
+        <a href="{% url 'logout' %}" class="link">Logout</a>
+    </div>
+</nav>
+
+<div class="container fade-in">
+    <div class="glass-card">
+        <h1>Your Games</h1>
+        <p class="text-center mb-4" style="color: var(--text-muted); font-size: 1.1rem; font-weight: 500;">Track your
+            progress and continue where you left off</p>
+
+        <div class="action-buttons mb-4">
+            <a href="{% url 'start_game' %}" class="btn">🎯 Start New Game</a>
+        </div>
+
+        {% if games %}
+        <div class="game-list">
+            {% for game in games %}
+            <a href="{% url 'play_game' game.id %}" class="game-item">
+                <div class="game-info">
+                    <div
+                        style="display: flex; align-items: center; gap: 1.25rem; margin-bottom: 0.75rem; flex-wrap: wrap;">
+                        <span class="game-status {{ game.status }}">{{ game.status }}</span>
+                        <span style="color: var(--text-muted); font-size: 0.9rem; font-weight: 500;">
+                            📅 {{ game.created_at|date:"M d, Y" }} • ⏰ {{ game.created_at|date:"H:i" }}
+                        </span>
+                    </div>
+                    <div
+                        style="font-size: 1.75rem; font-weight: 700; letter-spacing: 0.75rem; font-family: 'Poppins', monospace; margin-top: 0.5rem;">
+                        {{ game.get_display_word }}
+                    </div>
+                    <div style="margin-top: 0.75rem; color: var(--text-muted); font-size: 0.9rem; font-weight: 500;">
+                        {% if game.status == 'ongoing' %}
+                        ⚡ {{ game.attempts_left }} attempts remaining
+                        {% elif game.status == 'won' %}
+                        ✨ Successfully completed
+                        {% else %}
+                        💀 Better luck next time
+                        {% endif %}
+                    </div>
+                </div>
+                <div style="font-size: 3rem; transition: transform 0.3s;">
+                    {% if game.status == 'won' %}🎉{% elif game.status == 'lost' %}😢{% else %}🎮{% endif %}
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 4rem 2rem; color: var(--text-muted);">
+            <div style="font-size: 4rem; margin-bottom: 1.5rem; opacity: 0.5;">🎮</div>
+            <p style="font-size: 1.3rem; margin-bottom: 1rem; font-weight: 600;">No games yet!</p>
+            <p style="font-size: 1.05rem; margin-bottom: 2rem;">Start your first game and test your vocabulary skills.
+            </p>
+            <a href="{% url 'start_game' %}" class="btn">🎯 Start Playing Now</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .game-item:hover>div:last-child {
+        transform: scale(1.2) rotate(10deg);
+    }
+</style>
+{% endblock %}

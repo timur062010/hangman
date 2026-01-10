@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% block title %}Leaderboard - Hangman{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <a href="{% url 'game_list' %}" class="navbar-brand">🎮 Hangman</a>
+    <div class="navbar-links">
+        <a href="{% url 'game_list' %}" class="link">My Games</a>
+        <a href="{% url 'logout' %}" class="link">Logout</a>
+    </div>
+</nav>
+
+<div class="container fade-in">
+    <div class="glass-card">
+        <h1>🏆 Leaderboard</h1>
+        <p class="text-center mb-4" style="color: var(--text-muted); font-size: 1.1rem; font-weight: 500;">
+            Top players ranked by total score
+        </p>
+
+        {% if profiles %}
+        <div class="leaderboard-table-container">
+            <table class="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">Rank</th>
+                        <th>Player</th>
+                        <th class="text-center">Score</th>
+                        <th class="text-center">Wins</th>
+                        <th class="text-center">Played</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for profile in profiles %}
+                    <tr class="{% if profile.user == user %}current-user{% endif %}">
+                        <td class="rank-cell">
+                            {% if forloop.counter == 1 %}🥇{% elif forloop.counter == 2 %}🥈{% elif forloop.counter == 3
+                            %}🥉{% else %}#{{ forloop.counter }}{% endif %}
+                        </td>
+                        <td class="player-cell">
+                            <span class="player-name">{{ profile.user.username }}</span>
+                            {% if profile.user == user %}
+                            <span class="you-badge">YOU</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center score-cell">{{ profile.score }}</td>
+                        <td class="text-center">{{ profile.games_won }}</td>
+                        <td class="text-center">{{ profile.games_played }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 4rem 2rem; color: var(--text-muted);">
+            <div style="font-size: 4rem; margin-bottom: 1.5rem; opacity: 0.5;">📉</div>
+            <p style="font-size: 1.3rem; margin-bottom: 1rem; font-weight: 600;">No scores yet!</p>
+            <p>Be the first to play and top the leaderboard.</p>
+        </div>
+        {% endif %}
+
+        <div class="action-buttons mt-4">
+            <a href="{% url 'start_game' %}" class="btn">🎯 Play Now</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .leaderboard-table-container {
+        overflow-x: auto;
+        border-radius: 16px;
+        border: 1px solid var(--glass-border);
+        background: rgba(15, 23, 42, 0.3);
+    }
+
+    .leaderboard-table {
+        width: 100%;
+        border-collapse: collapse;
+        color: var(--text);
+    }
+
+    .leaderboard-table th {
+        text-align: left;
+        padding: 1.25rem 1.5rem;
+        background: rgba(99, 102, 241, 0.1);
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.05em;
+        color: var(--primary-light);
+    }
+
+    .leaderboard-table td {
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid var(--glass-border);
+        transition: background 0.2s;
+    }
+
+    .leaderboard-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .leaderboard-table tr:hover td {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .rank-cell {
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    .player-cell {
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .score-cell {
+        font-weight: 800;
+        font-size: 1.2rem;
+        color: var(--success);
+    }
+
+    .current-user td {
+        background: rgba(99, 102, 241, 0.1);
+        border-bottom-color: rgba(99, 102, 241, 0.2);
+    }
+
+    .you-badge {
+        font-size: 0.7rem;
+        background: var(--primary);
+        color: white;
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+        text-transform: uppercase;
+        font-weight: 700;
+    }
+
+    @media (max-width: 600px) {
+
+        .leaderboard-table th,
+        .leaderboard-table td {
+            padding: 1rem;
+        }
+
+        .rank-cell {
+            font-size: 1.2rem;
+        }
+    }
+</style>
+{% endblock %}

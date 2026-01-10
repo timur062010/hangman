@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - Hangman{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card glass-card">
+        <h1>🎮 Hangman</h1>
+        <h2 class="text-center mb-4" style="font-weight: 700;">Create Account</h2>
+        <p class="text-center mb-4" style="color: var(--text-muted); font-size: 1.05rem;">Join us and start playing!</p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">
+                    {% if field.name == 'username' %}👤{% elif 'password' in field.name %}🔒{% endif %}
+                    {{ field.label }}
+                </label>
+                {{ field }}
+                {% if field.help_text %}
+                <small
+                    style="color: var(--text-muted); font-size: 0.875rem; display: block; margin-top: 0.5rem; line-height: 1.5;">
+                    {{ field.help_text|safe }}
+                </small>
+                {% endif %}
+                {% if field.errors %}
+                <div class="error-message" style="margin-top: 0.75rem; font-size: 0.9rem;">
+                    {{ field.errors }}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <button type="submit" class="btn btn-block">Create Account</button>
+        </form>
+
+        <p class="text-center mt-4" style="font-size: 1rem;">
+            Already have an account? <a href="{% url 'login' %}" class="link">Sign in here</a>
+        </p>
+    </div>
+</div>
+
+<style>
+    /* Style Django form fields */
+    #id_username,
+    #id_password1,
+    #id_password2 {
+        width: 100%;
+        padding: 1.25rem 1.5rem;
+        background: rgba(15, 23, 42, 0.6);
+        border: 2px solid var(--glass-border);
+        border-radius: 16px;
+        color: var(--text);
+        font-size: 1.05rem;
+        font-family: inherit;
+        font-weight: 500;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.1);
+    }
+
+    #id_username:focus,
+    #id_password1:focus,
+    #id_password2:focus {
+        outline: none;
+        border-color: var(--primary);
+        background: rgba(15, 23, 42, 0.8);
+        box-shadow:
+            0 0 0 4px rgba(99, 102, 241, 0.15),
+            inset 0 2px 4px 0 rgba(0, 0, 0, 0.1);
+        transform: translateY(-2px);
+    }
+
+    .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+</style>
+{% endblock %}
